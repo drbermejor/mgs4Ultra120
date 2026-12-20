@@ -255,8 +255,7 @@ bool duplicate_native_hud_install_present() {
 }
 
 bool supported_executable() {
-    return mgs4::profile::matches_loaded_image(
-        g_base, mgs4::profile::kSteam20260911);
+    return mgs4::profile::supported(g_base);
 }
 
 void publish_route(Route route, std::uintptr_t address) {
@@ -299,9 +298,11 @@ bool wait_for_core_native_code() {
 
 void audit_hud_signatures() {
     const mgs4::resolver::Locator scan{g_locator.base, g_locator.text,
-                                       mgs4::resolver::Mode::relocate};
+                                       mgs4::resolver::Mode::relocate, g_locator.steam142};
     unsigned warnings = 0;
     for (const auto& entry : mgs4::windows::kHudAuditWindows) {
+        if (scan.steam142 && entry.window == &mgs4::windows::kHudRouteWeapon)
+            continue;
         const std::size_t matches =
             mgs4::resolver::count_matches(scan, *entry.window);
         const bool okay = matches == entry.expected_matches;
@@ -1474,6 +1475,7 @@ DWORD WINAPI initialize(void*) {
                  "resolved by unique .text scan.");
     }
     g_locator = mgs4::resolver::make_locator(g_base, mode);
+    if (g_locator.steam142) log_line("Steam 1.4.2 (build 26451734) profile selected.");
     if (!g_locator.text.valid()) {
         log_line("ERROR: executable .text section is unavailable; no hook "
                  "installed.");

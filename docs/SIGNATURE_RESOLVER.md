@@ -1,13 +1,33 @@
 # Signature resolver
 
-## Status
+## Steam 1.4.2 (build 26451734)
 
-**Every patch address is resolved from signatures. Native Windows validation
-passed on the 2026-09-11 Steam executable in both reference and forced
-relocation modes, in one renderer. The other renderer (DX11/DX12) and Proton
-remain pending.**
+The alpha.9 resolution group failed on this build because its scaled-extent
+setter signature disappeared. The camera still resolved. On a 3440x1440
+monitor the native compositor reported a 2560x1440 surface and a 440-pixel
+horizontal offset, consistent with the side bars reported in
+[issue #12](https://github.com/drbermejor/mgs4Ultra120/issues/12).
 
-## Design
+The PE identity selects `steam_142_windows.h`. Unchanged windows reuse the
+September patterns at new addresses. The scale getter and configuration copy
+distinguish the correct four integer getters from another sequence in the
+same image. Their references must agree on one configuration object and two
+adjacent width/height pairs at offset 0x1c0. The controller signature keeps
+the new indexed displacements exact. Inventory and weapon previews share a
+caller, leaving three distinct calls to the semantic rectangle function.
+
+Read-only verification against the running Steam game located every group
+in both reference and scan modes. Both returned the following RVAs.
+
+| Render extent | Scaled extent | Compositor mirror | Getter block |
+| --- | --- | --- | --- |
+| `0x1452000` | `0x1bf7bc0` | `0x172d2a4` | `0x351fc38` |
+
+The synthetic tests also reject a changed instruction, a misdirected getter,
+a different configuration object and an ambiguous signature. This verifies
+address discovery. It does not certify every HUD scene, renderer or Proton.
+
+## September 1.4.1 reference design
 
 `tools/generate_patch_windows.py` builds `src/patch_windows.h` from an
 unpacked copy of the reference executable. Each of the 40 windows is a masked
@@ -85,8 +105,6 @@ Reference mode (default configuration):
 ## Still required
 
 - Repeat both runs with the other renderer and under Proton.
-- The first real game update is the decisive test. Keep the log from that
-  launch: it names each group that relocated or failed.
 - Signatures cannot prove that a changed routine keeps its meaning. Object
   layouts, allocation sizes and resource identities used by the HUD guards are
   not signature-resolved; if they change, those guards reject the object and

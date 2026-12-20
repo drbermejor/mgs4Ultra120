@@ -1,10 +1,25 @@
 # Compatibility
 
-## Supported executable
+## Steam 1.4.2 (build 26451734)
 
-This alpha blocks unknown builds by default. The configurator exposes an
-explicit unsafe override for testing, but that does not make their RVAs
-compatible and crashes remain possible.
+Use v0.3.4-alpha.10 for this build. Alpha.9 misses the resolution group even
+when projection and FOV work. The patch checks each instruction window before
+installing a feature. For unknown builds, set `SignatureRelocation=0` and
+leave `AllowUnsupportedExecutable=0` to disable all changes.
+
+| Field | Value |
+|---|---|
+| Executable | `MGS4/mgs4.exe` |
+| SHA-256 | `8eb981d296ef37706f5c5990b9558b78932623acf83086169a4f453ddc06a1b0` |
+| File size | 25,340,488 bytes |
+| PE timestamp | `0x6ae07392` |
+| PE image size | `0x23aa6000` |
+| Internal version ID | `Pela_[MPA]_x64_BGFX_0.0.8_Release_ww_[Code]6d450a00_[DataNew]4d159b49_2026_1027` |
+
+See [resolver validation](SIGNATURE_RESOLVER.md) for the 1.4.2 checks.
+The following profile and gameplay notes describe earlier builds.
+
+## Steam 1.4.1
 
 | Field | Supported value |
 |---|---|

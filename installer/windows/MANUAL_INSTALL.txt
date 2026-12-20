@@ -5,6 +5,12 @@ without a hard limit, but are untested and can show actors, geometry or
 transitions at cinematic edges earlier than intended. Check
 mgs4_ultrawide.log when troubleshooting custom values.
 
+UPDATING FROM ALPHA.8 OR ALPHA.9
+
+Close MGS4 and replace both ASI files in MGS4\scripts. Keep your existing
+INI files and loader. For Steam 1.4.2 check mgs4_ultrawide.log for build
+26451734 and zero unresolved groups. No unsafe override is needed.
+
 CORE / NORMAL-FPS ROUTE
 
 1. Close the game.

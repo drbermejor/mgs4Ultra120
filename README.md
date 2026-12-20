@@ -34,22 +34,17 @@ of *METAL GEAR SOLID 4*, with corrected 120 FPS support on Windows through
 >   a manual update is not possible yet. If cutscenes run too fast, select
 >   60 FPS in the configurator until an updated installer is released.
 
-> **Public alpha.** `v0.3.4-alpha.8` targets the verified Steam executable.
-> Other builds are blocked unless the user accepts the unsafe override. Back up
-> saves and keep Steam's game files available for verification.
-> Update to alpha.8 after the 2026-09-11 Steam update; earlier releases detect
-> the new executable as unknown and apply no changes.
-
-> **Pre-release `v0.3.4-alpha.9`.** Same features as alpha.8, plus
-> signature-based address resolution intended to keep the patch working after
-> a future game update until a validated release is available. alpha.8 remains
-> the recommended stable release. See the
-> [pre-release](https://github.com/drbermejor/mgs4Ultra120/releases/tag/v0.3.4-alpha.9)
-> and [signature resolver](docs/SIGNATURE_RESOLVER.md) notes.
-
-> **Recommended unified release.** Windows and Linux now share the validated
-> native-camera FOV implementation. Optional supersampling remains experimental
-> and disabled by default.
+> **Steam 1.4.2 (build 26451734) requires v0.3.4-alpha.10.** Alpha.8
+> skips this executable. Alpha.9 can widen the camera while the output stays
+> inside a 16:9 frame. With the game closed, update both ASIs in
+> `MGS4/scripts` and keep your existing INIs and loader. For a fresh install,
+> follow the [Windows instructions](docs/INSTALL_WINDOWS.md).
+> Check `mgs4_ultrawide.log` for the 1.4.2 profile, the resolution getters
+> and zero unresolved groups. No unsafe override is needed.
+>
+> The September 1.4.1 profile is retained. The optional FPS unlock is a
+> separate project. Test at 60 FPS first when diagnosing compatibility.
+> See [signature resolution](docs/SIGNATURE_RESOLVER.md) for validation scope.
 
 > **Native Centered HUD warning.** The old renderer-level HUD experiment has
 > been removed and replaced by an earlier native-layout correction. The main
@@ -150,7 +145,7 @@ Captured during the final `v0.3.3-alpha.1` Windows validation at 3440x1440 with
 
 ![Undistorted WeaponWindow at 3440x1440](docs/images/v0.3.3-alpha.1-weapon-window-3440x1440.png)
 
-### Experimental Native Centered HUD (`v0.3.4-alpha.8`)
+### Experimental Native Centered HUD
 
 The current native-layout path keeps gameplay widgets in a centered 16:9 safe
 area while the 3D scene continues to use the full ultrawide output.
@@ -186,9 +181,8 @@ still extend beyond or be clipped by the centered safe canvas.
 
 ## Windows downloads
 
-Use the
-[latest v0.3.4-alpha.8 release](https://github.com/drbermejor/mgs4Ultra120/releases/tag/v0.3.4-alpha.8)
-and choose one package:
+Check the version on the [releases page](https://github.com/drbermejor/mgs4Ultra120/releases)
+when choosing a package. For Steam 1.4.2, use alpha.10 or later.
 
 1. **Setup EXE** — guided Steam detection, configuration, shortcuts and safe
    uninstall. It requires internet access once to fetch the verified
@@ -288,7 +282,7 @@ configurator warns and never changes driver or Windows display settings. See
 
 ## Linux / Proton
 
-The `v0.3.4-alpha.8` Linux package uses the same architecture as Windows:
+The Linux package uses the same architecture as Windows:
 pinned Ultimate ASI Loader plus separate `MGS4Ultra120.asi` and optional
 `MGSFPSUnlock.asi` plugins. Easy Setup downloads MGSFPSUnlock 0.1.0 from its
 official release, verifies its hashes and applies the Wine `PAGE_WRITECOPY`

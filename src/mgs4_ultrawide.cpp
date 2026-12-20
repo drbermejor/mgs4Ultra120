@@ -298,7 +298,7 @@ static bool wait_for_group(const char* name, Resolve resolve) {
 // hook changes those bytes. The reference addresses stay in use.
 static void audit_core_signatures() {
     const mgs4::resolver::Locator scan{g_locator.base, g_locator.text,
-                                       mgs4::resolver::Mode::relocate};
+                                       mgs4::resolver::Mode::relocate, g_locator.steam142};
     unsigned warnings = 0;
     for (const auto& entry : mgs4::windows::kCoreAuditWindows) {
         const std::size_t matches =
@@ -473,8 +473,7 @@ static void __fastcall hooked_set_resolution(std::uint16_t mode,
 static bool supported_executable(std::uintptr_t base) {
     // This PE tuple selects the reference profile: every signature window is
     // then required at its recorded RVA and no scan is needed.
-    return mgs4::profile::matches_loaded_image(
-        base, mgs4::profile::kSteam20260911);
+    return mgs4::profile::supported(base);
 }
 
 // The game copies these two compositor getters into its global render size
@@ -980,6 +979,7 @@ static DWORD WINAPI patch_thread(void*) {
     }
     g_executable_base = base;
     g_locator = mgs4::resolver::make_locator(base, mode);
+    if (g_locator.steam142) log_line("Steam 1.4.2 (build 26451734) profile selected.");
     if (!g_locator.text.valid()) {
         log_line("ERROR: executable .text section is unavailable; no changes were applied.");
         return 0;

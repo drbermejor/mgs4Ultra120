@@ -4,7 +4,8 @@
 #include <cstdint>
 #include <cstring>
 
-#include "patch_windows.h"
+#include "game_profile.h"
+#include "steam_142_windows.h"
 #include "signature_resolver.h"
 
 namespace mgs4::resolver {
@@ -24,10 +25,12 @@ struct Locator {
     std::uintptr_t base{};
     signature::Region text{};
     Mode mode{Mode::reference};
+    bool steam142{};
 };
 
 inline Locator make_locator(std::uintptr_t base, Mode mode) {
-    return {base, signature::mapped_image_section(base, ".text"), mode};
+    return {base, signature::mapped_image_section(base, ".text"), mode,
+            profile::matches_loaded_image(base, profile::kSteam142)};
 }
 
 inline signature::BytePattern pattern_of(const windows::Window& window) {
@@ -52,7 +55,10 @@ inline bool window_at(const Locator& locator, std::uintptr_t address,
 // Returns the window start, or 0 when it is missing, ambiguous or not yet
 // decrypted.
 inline std::uintptr_t locate(const Locator& locator,
-                             const windows::Window& window) {
+                             const windows::Window& original) {
+    const auto window = locator.steam142 ? windows::steam142::select(original)
+                                         : original;
+    if (!window.size) return 0;
     if (locator.mode == Mode::reference) {
         const std::uintptr_t address = locator.base + window.reference_rva;
         return window_at(locator, address, window) ? address : 0;
@@ -65,7 +71,9 @@ inline std::uintptr_t locate(const Locator& locator,
 // Diagnostic: number of .text matches, independent of the mode.
 inline std::size_t count_matches(const Locator& locator,
                                  const windows::Window& window) {
-    return signature::find_unique(locator.text, pattern_of(window)).count;
+    const auto selected = locator.steam142 ? windows::steam142::select(window)
+                                           : window;
+    return signature::find_unique(locator.text, pattern_of(selected)).count;
 }
 
 inline std::uintptr_t field_address(std::uintptr_t window,
@@ -146,6 +154,33 @@ struct ResolutionTargets {
     std::uintptr_t getter_block{};       // five pairs published by getters
 };
 
+inline std::uintptr_t resolve_scaled_extent(const Locator& locator) {
+    using namespace windows;
+    const auto scaled = locate(locator, kScaledExtent);
+    if (!scaled) return 0;
+    if (locator.steam142) {
+        std::uintptr_t base{}, height{}, scaled_width{}, scaled_height{};
+        const auto config = field_target(scaled, {105, 3, 7});
+        if (!config || field_target(scaled, {64, 4, 8}) != config ||
+            !decode_getter(locator, scaled + 48, &base) ||
+            !decode_getter(locator, scaled + 32, &height) ||
+            !decode_getter(locator, scaled + 16, &scaled_width) ||
+            !decode_getter(locator, scaled, &scaled_height) ||
+            base != config + 0x1c0 || (base & 7) || height != base + 4 ||
+            scaled_width != base + 8 || scaled_height != base + 12)
+            return 0;
+        return base;
+    }
+
+    const auto base = field_target(scaled, kScaledExtentBaseWidth);
+    if (!base ||
+        field_target(scaled, kScaledExtentBaseHeight) != base + 4 ||
+        field_target(scaled, kScaledExtentScaledWidth) != base + 8 ||
+        field_target(scaled, kScaledExtentScaledHeight) != base + 12)
+        return 0;
+    return base;
+}
+
 inline bool resolve_resolution(const Locator& locator,
                                ResolutionTargets* out) {
     using namespace windows;
@@ -177,17 +212,8 @@ inline bool resolve_resolution(const Locator& locator,
     result.setter = locate(locator, kResolutionSetter);
     if (!result.setter) return false;
 
-    const std::uintptr_t scaled = locate(locator, kScaledExtent);
-    if (!scaled) return false;
-    result.scaled_extent = field_target(scaled, kScaledExtentBaseWidth);
-    if (!result.scaled_extent ||
-        field_target(scaled, kScaledExtentBaseHeight) !=
-            result.scaled_extent + 4 ||
-        field_target(scaled, kScaledExtentScaledWidth) !=
-            result.scaled_extent + 8 ||
-        field_target(scaled, kScaledExtentScaledHeight) !=
-            result.scaled_extent + 12)
-        return false;
+    result.scaled_extent = resolve_scaled_extent(locator);
+    if (!result.scaled_extent) return false;
 
     const std::uintptr_t mirror = locate(locator, kCompositorMirror);
     if (!mirror) return false;
@@ -353,8 +379,11 @@ inline bool resolve_hud_previews(const Locator& locator,
         verified_return(locate(locator, kHudRouteWeapon),
                         kHudRouteWeaponCall, result.semantic_rect),
     };
-    for (const std::uintptr_t route : result.returns)
-        if (!route) return false;
+    // 1.4.2 folds the item and weapon producers into one call site. Both
+    // use the same safe-rectangle mapping. Only publish actual callers.
+    if (!result.returns[0] || !result.returns[1] || !result.returns[2] ||
+        (!locator.steam142 && !result.returns[3]))
+        return false;
     *out = result;
     return true;
 }

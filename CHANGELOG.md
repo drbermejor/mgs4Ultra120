@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.4-alpha.10 - Steam 1.4.2 compatibility
+
+- Restore resolution override and Hor+ together on Steam build 26451734.
+  Alpha.9 could widen the camera while retaining 16:9 pillarboxing (#12).
+- Resolve both size pairs through four checked getters on this build.
+  Preserve the 1.4.1 profile and keep unknown builds subject to signature checks.
+- Update the controller table and native HUD preview signatures for 1.4.2.
+  Existing settings and the optional FPS component are unchanged.
+
 ## v0.3.4-alpha.9 - Signature resolver (pre-release)
 
 - Every code, caller and data address used by both ASIs is now resolved from

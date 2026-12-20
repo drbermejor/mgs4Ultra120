@@ -21,6 +21,9 @@ struct ExecutableIdentity {
 inline constexpr ExecutableIdentity kSteam20260911{
     0x6aa36b7c, 0x241be000, "Steam 2026-09-11"};
 
+inline constexpr ExecutableIdentity kSteam142{
+    0x6ae07392, 0x23aa6000, "Steam 1.4.2 (build 26451734)"};
+
 inline bool matches_loaded_image(std::uintptr_t base,
                                  const ExecutableIdentity& identity) {
     if (!base) return false;
@@ -33,6 +36,11 @@ inline bool matches_loaded_image(std::uintptr_t base,
            nt->OptionalHeader.Magic == IMAGE_NT_OPTIONAL_HDR64_MAGIC &&
            nt->FileHeader.TimeDateStamp == identity.timestamp &&
            nt->OptionalHeader.SizeOfImage == identity.image_size;
+}
+
+inline bool supported(std::uintptr_t base) {
+    return matches_loaded_image(base, kSteam20260911) ||
+           matches_loaded_image(base, kSteam142);
 }
 
 }  // namespace mgs4::profile

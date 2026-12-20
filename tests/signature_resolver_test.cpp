@@ -218,6 +218,64 @@ bool audit_reference_image(const char* path) {
     return true;
 }
 
+// Exercise the 1.4.2 getter quartet without a game binary. Displacements
+// are masked in the pattern, so independent semantic checks must reject a
+// changed target even when every instruction still matches.
+void test_steam142() {
+    using namespace mgs4::resolver;
+    using namespace mgs4::windows;
+    const auto window = steam142::select(kScaledExtent);
+    std::vector<std::uint8_t> image(0x115000);
+    const auto base = reinterpret_cast<std::uintptr_t>(image.data());
+    const Locator reference{base, {image.data(), image.size(), base},
+                            Mode::reference, true};
+    auto scan = reference;
+    scan.mode = Mode::relocate;
+    constexpr std::size_t start = 0x1145e0;
+    constexpr std::size_t config = 0x2000;
+    constexpr std::size_t width = config + 0x1c0;
+    auto* code = image.data() + start;
+    std::memcpy(code, window.bytes, window.size);
+    const auto point = [&](int offset, int target) {
+        const auto displacement = static_cast<std::int32_t>(
+            target - static_cast<int>(start) - offset - 4);
+        std::memcpy(code + offset, &displacement, 4);
+    };
+    point(2, width + 12);
+    point(18, width + 8);
+    point(34, width + 4);
+    point(50, width);
+    point(68, config);
+    point(108, config);
+    for (const auto& loc : {reference, scan}) {
+        expect(resolve_scaled_extent(loc) == base + width,
+               "1.4.2 must resolve both consecutive size pairs");
+        point(18, width + 12);
+        expect(!resolve_scaled_extent(loc), "reject a misdirected getter");
+        point(18, width + 8);
+        point(108, config + 8);
+        expect(!resolve_scaled_extent(loc), "reject a different config object");
+        point(108, config);
+        code[6] ^= 1;
+        expect(!resolve_scaled_extent(loc), "reject a changed getter body");
+        code[6] ^= 1;
+    }
+    auto old = scan;
+    old.steam142 = false;
+    expect(!resolve_scaled_extent(old), "keep the two extent profiles separate");
+    std::memcpy(image.data() + 0x4000, code, window.size);
+    expect(!resolve_scaled_extent(scan), "reject duplicate getter sequences");
+
+    for (const auto& site : steam142::sites) {
+        const auto selected = steam142::select(*site.original);
+        expect(selected.size && selected.bytes && selected.mask &&
+                   selected.reference_rva == site.rva,
+               "every 1.4.2 site must have a complete signature");
+    }
+    expect(!locate(scan, kHudRouteWeapon),
+           "the folded preview must not invent a fourth caller");
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -306,6 +364,8 @@ int main(int argc, char** argv) {
         expect(!decode_getter(locator, text + 16, &data),
                "a getter without its return must be rejected");
     }
+
+    test_steam142();
 
     const Region process_text = mapped_image_section(
         reinterpret_cast<std::uintptr_t>(GetModuleHandleW(nullptr)), ".text");

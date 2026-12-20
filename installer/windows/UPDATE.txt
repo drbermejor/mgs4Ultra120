@@ -1,0 +1,14 @@
+MGS4 Ultra120 - Plugin update for existing installations
+Requires an existing loader and both MGS4 Ultra120 INIs.
+
+Close MGS4. Back up the two ASI files in the MGS4\scripts folder.
+Copy the two new files from scripts into that same folder, replacing the
+previous versions. Keep the existing loader and both INI files. Do not
+leave old copies ending in .asi anywhere in the game directory.
+Start through Steam and check MGS4\mgs4_ultrawide.log for the 1.4.2 profile,
+the resolution getters and zero unresolved groups. Check the image in a
+3D scene, since launcher screens and videos can still have side bars.
+To roll back, close MGS4 and restore the two previous files.
+
+This update does not include or update MGSFPSUnlock.
+Source project: https://github.com/drbermejor/mgs4Ultra120

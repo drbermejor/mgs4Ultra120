@@ -27,6 +27,16 @@ The synthetic tests also reject a changed instruction, a misdirected getter,
 a different configuration object and an ambiguous signature. This verifies
 address discovery. It does not certify every HUD scene, renderer or Proton.
 
+### Windows DX12 startup check (2026-12-20)
+
+With alpha.10 installed at 3440x1440, the render, scaled, content and
+compositor extents all measured 3440x1440 with no horizontal offset. The
+four enabled core groups resolved. After a restart with Native Centered HUD
+enabled, all six HUD groups installed and the scene still used the full
+output. The optional FPS plugin was absent. This check covers startup and
+resolution. Gameplay checks of individual HUD screens, DX11 and Proton
+remain open for 1.4.2.
+
 ## September 1.4.1 reference design
 
 `tools/generate_patch_windows.py` builds `src/patch_windows.h` from an

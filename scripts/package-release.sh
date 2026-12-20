@@ -135,6 +135,13 @@ if [[ "$PLATFORM" == windows || "$PLATFORM" == all ]]; then
   mkdir -p -- "$manual_root"
   cp -a -- "$windows_root/Manual-Install/." "$manual_root/"
 
+  update_root="$STAGE/MGS4Ultra120-$VERSION-update"
+  mkdir -p -- "$update_root/scripts"
+  install -m0644 "$ASI_PLUGIN" "$HUD_ASI_PLUGIN" "$update_root/scripts/"
+  install -m0644 "$REPO_DIR/LICENSE" "$REPO_DIR/THIRD_PARTY_NOTICES.md" "$update_root/"
+  install -m0644 "$REPO_DIR/installer/windows/UPDATE.txt" "$update_root/README.txt"
+  make_windows_zip "$update_root" "$DIST/MGS4Ultra120-$VERSION-update.zip"
+
   portable_root="$STAGE/MGS4Ultra120-$VERSION-windows-portable"
   mkdir -p -- "$portable_root/scripts" "$portable_root/third_party"
   install -m0644 "$windows_root/MGS4Ultra120-Setup.cmd" \

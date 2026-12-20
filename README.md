@@ -4,6 +4,18 @@ Open-source ultrawide, FOV and controller-profile fixes for the Steam PC port
 of *METAL GEAR SOLID 4*, with corrected 120 FPS support on Windows through
 [cipherxof/MGSFPSUnlock](https://github.com/cipherxof/MGSFPSUnlock).
 
+> **Steam 1.4.2 (build 26451734) requires v0.3.4-alpha.10.** Alpha.8
+> skips this executable. Alpha.9 can widen the camera while the output stays
+> inside a 16:9 frame. With the game closed, use the [update ZIP](https://github.com/drbermejor/mgs4Ultra120/releases/download/v0.3.4-alpha.10/MGS4Ultra120-v0.3.4-alpha.10-update.zip) to replace both ASIs in
+> `MGS4/scripts` and keep your existing INIs and loader. For a fresh install,
+> see the [release notes and downloads](https://github.com/drbermejor/mgs4Ultra120/releases/tag/v0.3.4-alpha.10).
+> Check `mgs4_ultrawide.log` for the 1.4.2 profile, the resolution getters
+> and zero unresolved groups. No unsafe override is needed.
+>
+> The September 1.4.1 profile is retained. The optional FPS unlock is a
+> separate project. Test at 60 FPS first when diagnosing compatibility.
+> See [signature resolution](docs/SIGNATURE_RESOLVER.md) for validation scope.
+
 > **FPS implementation and credit.** The current high-frame-rate patch is
 > [MGSFPSUnlock by Cipherxof](https://github.com/cipherxof/MGSFPSUnlock), not an
 > MGS4 Ultra120 implementation. I retired my original, limited single-value FPS
@@ -17,7 +29,7 @@ of *METAL GEAR SOLID 4*, with corrected 120 FPS support on Windows through
 > Full credit for the FPS component belongs to Cipherxof, with my thanks for
 > making the work publicly available.
 
-> **Update MGSFPSUnlock after the 2026-09-11 game update (1.4.1).** Easy
+> **FPS advice for Steam 1.4.1 only.** Compatibility with 1.4.2 remains unverified. Easy
 > Setup still installs MGSFPSUnlock `0.1.0`, which predates game version 1.4.1.
 > Players have reported cutscenes running too fast with desynchronized audio on
 > 1.4.1 with older MGSFPSUnlock versions. Cipherxof's
@@ -33,18 +45,6 @@ of *METAL GEAR SOLID 4*, with corrected 120 FPS support on Windows through
 > - **Linux/Proton:** the installer's Proton adaptation accepts only `0.1.0`, so
 >   a manual update is not possible yet. If cutscenes run too fast, select
 >   60 FPS in the configurator until an updated installer is released.
-
-> **Steam 1.4.2 (build 26451734) requires v0.3.4-alpha.10.** Alpha.8
-> skips this executable. Alpha.9 can widen the camera while the output stays
-> inside a 16:9 frame. With the game closed, update both ASIs in
-> `MGS4/scripts` and keep your existing INIs and loader. For a fresh install,
-> follow the [Windows instructions](docs/INSTALL_WINDOWS.md).
-> Check `mgs4_ultrawide.log` for the 1.4.2 profile, the resolution getters
-> and zero unresolved groups. No unsafe override is needed.
->
-> The September 1.4.1 profile is retained. The optional FPS unlock is a
-> separate project. Test at 60 FPS first when diagnosing compatibility.
-> See [signature resolution](docs/SIGNATURE_RESOLVER.md) for validation scope.
 
 > **Native Centered HUD warning.** The old renderer-level HUD experiment has
 > been removed and replaced by an earlier native-layout correction. The main

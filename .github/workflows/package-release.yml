@@ -95,6 +95,7 @@ jobs:
         with:
           name: MGS4Ultra120-${{ github.event_name == 'push' && github.ref_name || inputs.version }}-release-candidate
           path: |
+            dist/MGS4Ultra120-*-update.zip
             dist/MGS4Ultra120-*-windows-manual.zip
             dist/MGS4Ultra120-*-windows-portable.zip
             dist/MGS4Ultra120-*-windows-16x9-supersampling.zip
